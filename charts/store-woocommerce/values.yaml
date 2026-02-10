@@ -1,0 +1,56 @@
+# Per-store values. Set by orchestrator when installing this chart in a store namespace.
+
+storeId: "store-1"
+domainBase: "127.0.0.1.nip.io"
+tls: false
+ingressClass: "nginx"
+
+# Storage
+storageClass: ""
+mysqlSize: 1Gi
+wordpressSize: 2Gi
+
+# WordPress admin (non-secret for demo; in prod use Secret from vault)
+wordpressAdminUser: admin
+wordpressAdminPassword: "admin"  # override via --set or secret in prod
+wordpressAdminEmail: admin@example.com
+
+# MySQL
+mysqlRootPassword: "rootpass"   # override via secret in prod
+mysqlDatabase: wordpress
+mysqlUser: wpuser
+mysqlPassword: "wppass"        # override via secret in prod
+
+# Resources
+mysql:
+  resources:
+    limits: { cpu: 500m, memory: 512Mi }
+    requests: { cpu: 100m, memory: 256Mi }
+wordpress:
+  resources:
+    limits: { cpu: 500m, memory: 512Mi }
+    requests: { cpu: 100m, memory: 128Mi }
+
+# Probes
+wordpress:
+  livenessProbe:
+    httpGet: { path: /, port: 80 }
+    initialDelaySeconds: 60
+    periodSeconds: 10
+  readinessProbe:
+    httpGet: { path: /, port: 80 }
+    initialDelaySeconds: 30
+    periodSeconds: 5
+
+mysql:
+  livenessProbe:
+    exec: { command: ["mysqladmin", "ping", "-h", "localhost"] }
+    initialDelaySeconds: 30
+    periodSeconds: 10
+  readinessProbe:
+    # Use same check as liveness so we don't require credentials in the probe.
+    # The previous probe used plain `mysql -e SELECT 1` which failed with
+    # `Access denied for user 'mysql'@'localhost'`, keeping the pod unready.
+    exec: { command: ["mysqladmin", "ping", "-h", "localhost"] }
+    initialDelaySeconds: 10
+    periodSeconds: 5

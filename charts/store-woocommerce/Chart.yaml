@@ -1,0 +1,12 @@
+apiVersion: v2
+name: store-woocommerce
+description: Single WooCommerce store (WordPress + MySQL) - one per namespace
+type: application
+version: 0.1.0
+appVersion: "1.0"
+keywords:
+  - woocommerce
+  - wordpress
+  - store
+maintainers:
+  - name: Urumi Assignment

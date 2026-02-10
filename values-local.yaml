@@ -1,0 +1,34 @@
+# Local Kubernetes (Kind / k3d / Minikube)
+# Usage: helm install platform ./charts/platform -f values-local.yaml -n platform --create-namespace
+
+global:
+  domainBase: "127.0.0.1.nip.io"
+  ingressClass: "nginx"
+  tlsEnabled: false
+
+dashboard:
+  replicaCount: 1
+  image:
+    repository: store-dashboard
+    tag: latest
+    pullPolicy: IfNotPresent
+
+orchestrator:
+  replicaCount: 1
+  image:
+    repository: store-orchestrator
+    tag: latest
+    pullPolicy: IfNotPresent
+  maxStores: 20
+  provisioningTimeout: 600
+
+ingress:
+  enabled: true
+  dashboardHost: "dashboard.127.0.0.1.nip.io"
+  apiPath: "/api"
+
+rbac:
+  create: true
+
+# Use default storage class (local clusters often have default)
+storageClass: ""

@@ -1,0 +1,40 @@
+{{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "platform.fullname" . }}-ingress
+  labels:
+    {{- include "platform.labels" . | nindent 4 }}
+  {{- if .Values.global.tlsEnabled }}
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+  {{- end }}
+spec:
+  {{- if .Values.global.ingressClass }}
+  ingressClassName: {{ .Values.global.ingressClass }}
+  {{- end }}
+  {{- if .Values.global.tlsEnabled }}
+  tls:
+    - hosts:
+        - {{ .Values.ingress.dashboardHost }}
+      secretName: platform-tls
+  {{- end }}
+  rules:
+    - host: {{ .Values.ingress.dashboardHost }}
+      http:
+        paths:
+          - path: {{ .Values.ingress.apiPath }}
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "platform.fullname" . }}-orchestrator
+                port:
+                  number: {{ .Values.orchestrator.service.port }}
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "platform.fullname" . }}-dashboard
+                port:
+                  number: {{ .Values.dashboard.service.port }}
+{{- end }}

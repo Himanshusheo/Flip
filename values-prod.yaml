@@ -1,0 +1,35 @@
+# Production-like VPS (e.g. k3s)
+# Usage: helm install platform ./charts/platform -f values-prod.yaml -n platform --create-namespace
+# Set image repositories to your registry; use TLS and proper domain.
+
+global:
+  domainBase: "yourdomain.com"   # e.g. stores.yourdomain.com → store-xxx.stores.yourdomain.com
+  ingressClass: "nginx"
+  tlsEnabled: true
+
+dashboard:
+  replicaCount: 1
+  image:
+    repository: your-registry/store-dashboard
+    tag: "1.0.0"
+    pullPolicy: IfNotPresent
+
+orchestrator:
+  replicaCount: 1
+  image:
+    repository: your-registry/store-orchestrator
+    tag: "1.0.0"
+    pullPolicy: IfNotPresent
+  maxStores: 50
+  provisioningTimeout: 600
+
+ingress:
+  enabled: true
+  dashboardHost: "dashboard.yourdomain.com"
+  apiPath: "/api"
+
+rbac:
+  create: true
+
+# VPS: use a persistent storage class (e.g. local-path, longhorn, or cloud provider)
+storageClass: "standard"

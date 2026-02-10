@@ -1,0 +1,83 @@
+# Default values for store-provisioning-platform
+# Override in values-local.yaml or values-prod.yaml
+
+global:
+  # Domain base for store URLs (e.g. 127.0.0.1.nip.io for local, yourdomain.com for prod)
+  domainBase: "127.0.0.1.nip.io"
+  # Ingress class (nginx, traefik, etc.)
+  ingressClass: "nginx"
+  # TLS enabled in prod
+  tlsEnabled: false
+
+dashboard:
+  replicaCount: 1
+  image:
+    repository: store-dashboard
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    port: 80
+  resources:
+    limits:
+      cpu: 200m
+      memory: 256Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
+  livenessProbe:
+    httpGet:
+      path: /
+      port: 80
+    initialDelaySeconds: 10
+    periodSeconds: 10
+  readinessProbe:
+    httpGet:
+      path: /
+      port: 80
+    initialDelaySeconds: 5
+    periodSeconds: 5
+
+orchestrator:
+  replicaCount: 1
+  image:
+    repository: store-orchestrator
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    port: 8080
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: 8080
+    initialDelaySeconds: 10
+    periodSeconds: 10
+  readinessProbe:
+    httpGet:
+      path: /health
+      port: 8080
+    initialDelaySeconds: 5
+    periodSeconds: 5
+  # Store creation timeout (seconds)
+  provisioningTimeout: 600
+  # Max stores allowed (abuse prevention)
+  maxStores: 50
+
+ingress:
+  enabled: true
+  dashboardHost: "dashboard.127.0.0.1.nip.io"
+  # API can be same host with /api or separate
+  apiPath: "/api"
+
+# RBAC: orchestrator needs to create namespaces and resources
+rbac:
+  create: true
+
+# Storage class for PVCs (leave empty for default)
+storageClass: ""

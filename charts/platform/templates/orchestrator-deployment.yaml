@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "platform.fullname" . }}-orchestrator
+  labels:
+    {{- include "platform.labels" . | nindent 4 }}
+    app: orchestrator
+spec:
+  replicas: {{ .Values.orchestrator.replicaCount }}
+  selector:
+    matchLabels:
+      app: orchestrator
+  template:
+    metadata:
+      labels:
+        {{- include "platform.labels" . | nindent 8 }}
+        app: orchestrator
+    spec:
+      {{- if .Values.rbac.create }}
+      serviceAccountName: {{ include "platform.fullname" . }}-orchestrator
+      {{- end }}
+      containers:
+        - name: orchestrator
+          image: "{{ .Values.orchestrator.image.repository }}:{{ .Values.orchestrator.image.tag }}"
+          imagePullPolicy: {{ .Values.orchestrator.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: PROVISIONING_TIMEOUT
+              value: {{ .Values.orchestrator.provisioningTimeout | quote }}
+            - name: MAX_STORES
+              value: {{ .Values.orchestrator.maxStores | quote }}
+            - name: DOMAIN_BASE
+              value: {{ .Values.global.domainBase | quote }}
+            - name: STORAGE_CLASS
+              value: {{ .Values.storageClass | default "" | quote }}
+            - name: INGRESS_CLASS
+              value: {{ .Values.global.ingressClass | default "nginx" | quote }}
+          livenessProbe:
+            {{- toYaml .Values.orchestrator.livenessProbe | nindent 12 }}
+          readinessProbe:
+            {{- toYaml .Values.orchestrator.readinessProbe | nindent 12 }}
+          resources:
+            {{- toYaml .Values.orchestrator.resources | nindent 12 }}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            allowPrivilegeEscalation: false
+      {{- with .Values.orchestrator.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
